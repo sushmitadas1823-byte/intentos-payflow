@@ -31,7 +31,24 @@ Modern operational SaaS dashboards force users to think in UI trees (`menu -> pa
 ## Architecture Summary
 `User Input` -> `Sanitizer & Rate Limiter` -> `Intent Interpreter (Gemini 3.8 Flash + Rule-Based Fallback)` -> `Workflow Planner (Zod + Shortest Path)` -> `Snapshot Capture` -> `Per-Step Gate (RBAC Permission -> Execute -> State Verifier -> Retry/Rollback)` -> `SQLite Audit Trail`
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the Mermaid diagram and trade-offs, and [CODE_WALKTHROUGH.md](CODE_WALKTHROUGH.md) for a plain-English module-by-module explanation plus 25 viva questions.
+```mermaid
+flowchart LR
+    U["User Goal"] --> INT{"Intent Interpreter"}
+    INT -->|"GEMINI_API_KEY"| GEM["Gemini 3.8 Flash (JSON)"]
+    INT -->|"Fallback / Offline"| RULE["Rule-Based Parser"]
+    GEM --> PLAN["Workflow Planner (Zod)"]
+    RULE --> PLAN
+    PLAN --> PERM{"RBAC Check"}
+    PERM -->|"Allowed"| EXEC["Execute (Zustand + API)"]
+    PERM -->|"Denied"| BLK["Block + Explain"]
+    EXEC --> VER{"State Verifier"}
+    VER -->|"Pass"| AUD[("SQLite Audit Trail")]
+    VER -->|"Fail"| REC["Retry / Rollback"]
+    BLK --> AUD
+    REC --> AUD
+```
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system diagram and trade-offs, and [CODE_WALKTHROUGH.md](CODE_WALKTHROUGH.md) for a plain-English module-by-module explanation plus 25 viva questions.
 
 ---
 
