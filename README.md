@@ -1,6 +1,7 @@
 # PayFlow IntentOS — Intent-Native Web Navigation
 
 > **Challenge:** SNH-WD-05 (WebIntentOS — Intent-Based Web Navigation)  
+> **Live Demo:** https://intentos-payflow.onrender.com *(free Render tier may take ~30–60s to wake on first load)*  
 > **Product:** PayFlow — A Payments Operations Console where natural-language goals drive real, schema-validated, RBAC-checked, state-verified application workflows instead of passive chatbot replies.
 
 ---
@@ -138,4 +139,5 @@ Web Development track, challenge SNH-WD-05.
 ## Author
 
 Sushmita Das, MCA (Data Science and Informatics), NIT Patna  
-GitHub: https://github.com/sushmitadas1823-byte
+GitHub: https://github.com/sushmitadas1823-byte/intentos-payflow  
+Live Demo: https://intentos-payflow.onrender.com
