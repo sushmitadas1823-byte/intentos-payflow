@@ -1,0 +1,30 @@
+{
+  "name": "intentos-payflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IntentOS (PayFlow) - Intent-Based Web Navigation & Payments Operations Console",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,green \"npm --workspace=server run dev\" \"npm --workspace=client run dev\"",
+    "seed": "npm --workspace=server run seed",
+    "build": "npm --workspace=shared run build && npm --workspace=server run build && npm --workspace=client run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "npm --workspace=shared run typecheck && npm --workspace=server run typecheck && npm --workspace=client run typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write \"shared/src/**/*.ts\" \"server/src/**/*.ts\" \"client/src/**/*.{ts,tsx}\" \"tests/**/*.ts\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.21.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "prettier": "^3.5.2",
+    "typescript-eslint": "^8.25.0",
+    "vitest": "^3.0.5"
+  }
+}

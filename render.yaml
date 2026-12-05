@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: payflow-intentos-api
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm --workspace=shared run build && npm --workspace=server run build
+    startCommand: npm --workspace=server run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: CLIENT_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: DB_PATH
+        value: ./data/payflow.db
