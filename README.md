@@ -101,12 +101,12 @@ npm run dev
 
 ## Test, Lint & Production Build Commands
 ```bash
-npm test       # Runs 8 Vitest suites (37 tests)
+npm test       # Runs 10 Vitest suites (44 tests)
 npm run lint   # ESLint check across all workspaces
 npm run build  # TypeScript + Vite production build
 ```
 
-For Render + Vercel/Netlify deployment steps, see [DEPLOYMENT.md](DEPLOYMENT.md).  
+For click-by-click single-service Render deployment instructions, see [DEPLOYMENT.md](DEPLOYMENT.md).  
 For the 6 screenshots to capture before submission, see [docs/screenshots/README.md](docs/screenshots/README.md).
 
 ---
@@ -137,9 +137,5 @@ Web Development track, challenge SNH-WD-05.
 
 ## Author
 
-Sushmita Das, MCA (Data Science and Informatics), NIT Patna
+Sushmita Das, MCA (Data Science and Informatics), NIT Patna  
 GitHub: https://github.com/sushmitadas1823-byte
-In accordance with hackathon transparency guidelines:
-- **AI-Assisted Development:** Architecture, code scaffolding, tests, and documentation were developed with **Google Antigravity** (AI coding assistant). All generated logic was reviewed, tested, and verified locally.
-- **Runtime AI Model:** Optionally integrates the **Google Gemini API** (`gemini-3.8-flash`) strictly for natural-language-to-JSON intent proposal, backed by a 100% deterministic rule-based parser so the application functions fully with no LLM key.
-- **Open-Source Libraries:** React, Vite, TypeScript, Tailwind CSS, Zustand, React Router, Recharts, Lucide React, Zod, Express, `better-sqlite3`, `express-rate-limit`, `cors`, `dotenv`, `concurrently`, ESLint, Prettier, and Vitest.

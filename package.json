@@ -8,10 +8,14 @@
     "server",
     "client"
   ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "concurrently -n API,WEB -c blue,green \"npm --workspace=server run dev\" \"npm --workspace=client run dev\"",
     "seed": "npm --workspace=server run seed",
-    "build": "npm --workspace=shared run build && npm --workspace=server run build && npm --workspace=client run build",
+    "build": "npm --workspace=shared run build && npm --workspace=client run build && npm --workspace=server run build",
+    "start": "npm --workspace=server run start",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "npm --workspace=shared run typecheck && npm --workspace=server run typecheck && npm --workspace=client run typecheck",

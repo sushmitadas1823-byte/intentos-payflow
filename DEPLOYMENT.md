@@ -1,63 +1,59 @@
-# Deployment Guide — PayFlow IntentOS (Docker-Free)
+# Deployment Guide — Single Service on Render (Free Tier)
 
-This guide deploys the Express + SQLite backend to **Render** (free tier) and the React + Vite frontend to **Vercel** or **Netlify** (free tier).
+PayFlow IntentOS deploys as **one single Render Web Service**: Express serves both the REST API (`/api/*`) and the compiled React SPA (`client/dist`) from one live URL, with zero CORS headaches and automatic SQLite seeding on startup.
 
 ---
 
-## 1. Deploy Backend to Render
+## Option A: One-Click Blueprint (`render.yaml`)
 
-1. Push this repository to a public or connected GitHub repository.
-2. Go to [Render Dashboard](https://dashboard.render.com/) -> **New +** -> **Web Service** (or **Blueprint** using `render.yaml`).
-3. Configure the service settings (auto-populated if using `render.yaml`):
-   - **Runtime:** Node
+1. Sign in to [Render](https://dashboard.render.com/) using your GitHub account.
+2. Click **New +** (top-right) -> **Blueprint**.
+3. Select your repository: **`sushmitadas1823-byte/intentos-payflow`**.
+4. Render automatically reads [`render.yaml`](render.yaml) (`payflow-intentos` free web service).
+5. When prompted for `GEMINI_API_KEY`, either paste your Google AI Studio key or leave it blank (the deterministic rule-based parser activates automatically).
+6. Click **Apply** and wait ~3–4 minutes for the build and startup to finish.
+
+---
+
+## Option B: Click-by-Click Manual Setup on Render Dashboard
+
+If you prefer creating the Web Service manually:
+
+1. Go to [Render Dashboard](https://dashboard.render.com/) -> click **New +** -> **Web Service**.
+2. Connect GitHub and choose **`sushmitadas1823-byte/intentos-payflow`**.
+3. Fill in these exact settings:
+   - **Name:** `payflow-intentos` (or any name you like)
+   - **Language / Runtime:** `Node`
+   - **Branch:** `main`
+   - **Root Directory:** *(leave blank)*
    - **Build Command:**
      ```bash
-     npm install && npm --workspace=shared run build && npm --workspace=server run build
+     npm ci && npm run build
      ```
    - **Start Command:**
      ```bash
-     npm --workspace=server run start
+     npm start
      ```
-   - **Health Check Path:** `/api/health`
-4. Set **Environment Variables** on Render:
-   | Variable | Value | Notes |
-   | :--- | :--- | :--- |
-   | `NODE_ENV` | `production` | Enables production mode |
-   | `CLIENT_URL` | `https://your-app.vercel.app` | Exact frontend origin (comma-separate multiple origins if needed) |
-   | `GEMINI_API_KEY` | *(optional)* | Your Google AI Studio key; if omitted, deterministic parser runs |
-   | `GEMINI_MODEL` | `gemini-3.8-flash` | Configurable Flash model |
-   | `DB_PATH` | `./data/payflow.db` | Auto-created & auto-seeded on startup if empty |
+   - **Instance Type:** `Free`
+4. Click **Advanced** -> **Health Check Path**: `/api/health`
+5. Under **Environment Variables**, add:
 
-5. Deploy and verify `https://<your-render-service>.onrender.com/api/health` returns:
-   ```json
-   { "ok": true, "counts": { "transactions": 600, "customers": 60 } }
-   ```
-   *(Note: Free Render instances sleep after inactivity. When the frontend loads during a cold start, the header displays a friendly "Server waking up from cold start" banner and retries `/api/health` automatically.)*
+   | Key | Value | Required? | Notes |
+   | :--- | :--- | :--- | :--- |
+   | `NODE_ENV` | `production` | Yes | Enables production static SPA serving |
+   | `NODE_VERSION` | `22.14.0` | Yes | Ensures Node 22 LTS with `better-sqlite3` prebuilds |
+   | `DB_PATH` | `./data/payflow.db` | Yes | Ephemeral SQLite path (auto-created & seeded on boot) |
+   | `GEMINI_MODEL` | `gemini-3.8-flash` | No | Default Gemini Flash model |
+   | `GEMINI_API_KEY` | *(blank or your key)* | No | Optional; rule-based fallback works without it |
+
+6. Click **Create Web Service**.
 
 ---
 
-## 2. Deploy Frontend to Vercel (Recommended)
+## Verify Your Live Deployment
 
-1. Go to [Vercel](https://vercel.com/new) and import the same GitHub repository.
-2. Keep **Root Directory** as `.` (repo root — `vercel.json` is already configured).
-3. Add the required **Environment Variable**:
-   - `VITE_API_URL` = `https://<your-render-service>.onrender.com` *(no trailing slash)*
-4. Click **Deploy**. `vercel.json` automatically configures:
-   - **Build Command:** `npm --workspace=shared run build && npm --workspace=client run build`
-   - **Output Directory:** `client/dist`
-   - **SPA Rewrite:** `/(.*) -> /index.html`
-
----
-
-## 3. Alternative: Deploy Frontend to Netlify
-
-1. Go to [Netlify](https://app.netlify.com/) -> **Add new site** -> **Import an existing project**.
-2. Keep **Base directory** empty (`netlify.toml` at repo root configures build command, `client/dist` publish directory, and `/* -> /index.html` 200 redirect).
-3. Add **Environment Variable**:
-   - `VITE_API_URL` = `https://<your-render-service>.onrender.com`
-4. Deploy.
-
----
-
-## 4. Post-Deploy CORS Check
-Once your Vercel/Netlify URL is live (e.g., `https://payflow-intentos.vercel.app`), copy that exact URL into Render's `CLIENT_URL` environment variable and trigger a manual redeploy of the Render service so CORS headers match your live frontend origin.
+Once Render shows **Live**, open your URL (e.g. `https://payflow-intentos.onrender.com`):
+1. Check `https://<your-app>.onrender.com/api/health` — it should return `"ok": true` and `"counts": { "transactions": 600, "customers": 60 }`.
+2. Open `https://<your-app>.onrender.com/` and click **1. Why payments failed today** to verify the live UI.
+3. **Cold-start note:** Free Render services sleep after 15 minutes of inactivity. On the first visit after sleeping, the header displays *"Server waking up, please wait ~30–60s"* and polls `/api/health` automatically until ready.
+4. **Ephemeral disk note:** Whenever Render restarts the container, SQLite starts empty and automatically recreates tables + seeds 60 customers and 600 transactions on boot so your demo is never blank.

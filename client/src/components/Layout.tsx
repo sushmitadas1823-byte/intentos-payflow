@@ -138,11 +138,11 @@ export function Layout({
         {serverWaking && (
           <div
             role="status"
-            className="px-4 py-1.5 bg-amber-500/15 border-t border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs flex items-center gap-2"
+            className="px-4 py-2 bg-amber-500/15 border-t border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs flex items-center gap-2"
           >
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
             <span>
-              Server waking up from cold start — initial data will appear in a few seconds...
+              Server waking up, please wait ~30–60s — initial data will appear automatically once ready.
             </span>
           </div>
         )}

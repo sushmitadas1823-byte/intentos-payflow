@@ -80,4 +80,11 @@ describe('PayFlow Express API & SQLite Integration', () => {
     });
     expect(blockedRes.headers.get('access-control-allow-origin')).toBeNull();
   });
+
+  it('returns JSON 404 for unknown /api routes', async () => {
+    const res = await fetch(`${baseUrl}/api/non-existent-endpoint`);
+    expect(res.status).toBe(404);
+    const json = await res.json();
+    expect(json.code).toBe('NOT_FOUND');
+  });
 });

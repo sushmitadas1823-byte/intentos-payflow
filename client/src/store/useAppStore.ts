@@ -274,20 +274,25 @@ export const useAppStore = create<AppState>((set, get) => ({
   dismissOnboarding: () => set({ onboardingDismissed: true }),
 
   loadHealth: async () => {
-    const slowTimer = setTimeout(() => set({ serverWaking: true }), 1800);
+    const slowTimer = setTimeout(() => set({ serverWaking: true }), 1500);
     try {
       const res = await api.health();
       set({ llmConfigured: res.llmConfigured, serverWaking: false });
     } catch {
-      // Retry once after brief delay in case Render free-tier instance is cold-starting
+      // Render free-tier cold starts can take 30-60s; poll gracefully until backend wakes
       set({ serverWaking: true });
-      await new Promise((r) => setTimeout(r, 2000));
-      try {
-        const retryRes = await api.health();
-        set({ llmConfigured: retryRes.llmConfigured, serverWaking: false });
-      } catch {
-        set({ serverWaking: false });
+      for (let attempt = 0; attempt < 15; attempt++) {
+        await new Promise((r) => setTimeout(r, 3000));
+        try {
+          const retryRes = await api.health();
+          set({ llmConfigured: retryRes.llmConfigured, serverWaking: false });
+          void get().loadMetrics();
+          return;
+        } catch {
+          // continue waiting for cold start
+        }
       }
+      set({ serverWaking: false });
     } finally {
       clearTimeout(slowTimer);
     }
